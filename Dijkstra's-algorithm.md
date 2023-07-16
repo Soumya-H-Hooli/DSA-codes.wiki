@@ -16,7 +16,21 @@
 
 struct Edge {
 
-    int source, destination, weight;
+    int destination;
+
+    int weight;
+
+    struct Edge* next;
+
+};
+
+
+
+// Structure to represent a graph vertex
+
+struct Vertex {
+
+    struct Edge* head;
 
 };
 
@@ -26,39 +40,61 @@ struct Edge {
 
 struct Graph {
 
-    int numVertices, numEdges;
+    int numVertices;
 
-
-    struct Edge* edges[MAX_SIZE];
+    struct Vertex* vertices;
 
 };
 
 
 
-// Function to create a new graph
+// Function to create a new graph with a given number of vertices
 
-
-struct Graph* createGraph(int numVertices, int numEdges) {
+struct Graph* createGraph(int numVertices) {
 
     struct Graph* graph = (struct Graph*)malloc(sizeof(struct Graph));
 
     graph->numVertices = numVertices;
 
-    graph->numEdges = numEdges;
+    
+
+    // Create an array of vertices
+
+    graph->vertices = (struct Vertex*)malloc(numVertices * sizeof(struct Vertex));
 
     
 
-    // Initialize edges
+    // Initialize each vertex
 
+    for (int i = 0; i < numVertices; ++i) {
 
-    for (int i = 0; i < numVertices; ++i)
+        graph->vertices[i].head = NULL;
 
-        graph->edges[i] = NULL;
+    }
 
     
-
 
     return graph;
+
+}
+
+
+
+// Function to create a new edge
+
+struct Edge* createEdge(int destination, int weight) {
+
+    struct Edge* edge = (struct Edge*)malloc(sizeof(struct Edge));
+
+    edge->destination = destination;
+
+    edge->weight = weight;
+
+    edge->next = NULL;
+
+    
+
+    return edge;
 
 }
 
@@ -68,22 +104,17 @@ struct Graph* createGraph(int numVertices, int numEdges) {
 
 void addEdge(struct Graph* graph, int source, int destination, int weight) {
 
-    // Create new edge
+    // Create a new edge
 
-    struct Edge* edge = (struct Edge*)malloc(sizeof(struct Edge));
-
-    edge->source = source;
-
-    edge->destination = destination;
-
-
-    edge->weight = weight;
+    struct Edge* edge = createEdge(destination, weight);
 
     
 
-    // Add edge to the graph
+    // Add the edge to the source vertex's list
 
-    graph->edges[source] = edge;
+    edge->next = graph->vertices[source].head;
+
+    graph->vertices[source].head = edge;
 
 }
 
@@ -114,6 +145,7 @@ int minDistance(int dist[], bool visited[], int numVertices) {
     return minIndex;
 
 }
+
 
 
 
@@ -149,7 +181,6 @@ void dijkstra(struct Graph* graph, int source) {
 
     bool visited[numVertices];  // Tracks visited vertices
 
-
     int parent[numVertices];    // Stores the parent of each vertex
 
     
@@ -180,6 +211,8 @@ void dijkstra(struct Graph* graph, int source) {
 
         int u = minDistance(dist, visited, numVertices);
 
+
+
         
 
         visited[u] = true;
@@ -188,7 +221,7 @@ void dijkstra(struct Graph* graph, int source) {
 
         // Update distance value of adjacent vertices
 
-        struct Edge* edge = graph->edges[u];
+        struct Edge* edge = graph->vertices[u].head;
 
         while (edge != NULL) {
 
@@ -229,7 +262,6 @@ void dijkstra(struct Graph* graph, int source) {
 }
 
 
-
 int main() {
 
     int numVertices, numEdges;
@@ -242,13 +274,13 @@ int main() {
 
     
 
-    printf("Enter the number of edges: ");
-
-    scanf("%d", &numEdges);
+    struct Graph* graph = createGraph(numVertices);
 
     
 
-    struct Graph* graph = createGraph(numVertices, numEdges);
+    printf("Enter the number of edges: ");
+
+    scanf("%d", &numEdges);
 
     
 
@@ -281,5 +313,4 @@ int main() {
     return 0;
 
 }
-
 
